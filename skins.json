@@ -1,0 +1,642 @@
+[
+{
+"name": "AK-47 | Redline",
+"cat": "Rifles",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AK-47 | Vulcan",
+"cat": "Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AK-47 | Fire Serpent",
+"cat": "Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AK-47 | Asiimov",
+"cat": "Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AK-47 | Neon Rider",
+"cat": "Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AK-47 | Slate",
+"cat": "Rifles",
+"rarity": "Mil-Spec",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AK-47 | Elite Build",
+"cat": "Rifles",
+"rarity": "Mil-Spec",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AK-47 | Safari Mesh",
+"cat": "Rifles",
+"rarity": "Consumer Grade",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "M4A4 | Howl",
+"cat": "Rifles",
+"rarity": "Contraband",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "M4A4 | Asiimov",
+"cat": "Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "M4A4 | Desolate Space",
+"cat": "Rifles",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "M4A4 | The Emperor",
+"cat": "Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "M4A1-S | Printstream",
+"cat": "Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "M4A1-S | Hyper Beast",
+"cat": "Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "M4A1-S | Cyrex",
+"cat": "Rifles",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "M4A1-S | Decimator",
+"cat": "Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "FAMAS | Pulse",
+"cat": "Rifles",
+"rarity": "Mil-Spec",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Galil AR | Cerberus",
+"cat": "Rifles",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Galil AR | Sage Spray",
+"cat": "Rifles",
+"rarity": "Consumer Grade",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "SG 553 | Pulse",
+"cat": "Rifles",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AUG | Chameleon",
+"cat": "Rifles",
+"rarity": "Restricted",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AWP | Asiimov",
+"cat": "Sniper Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AWP | Dragon Lore",
+"cat": "Sniper Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AWP | Hyper Beast",
+"cat": "Sniper Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AWP | Neo-Noir",
+"cat": "Sniper Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AWP | Redline",
+"cat": "Sniper Rifles",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AWP | Atheris",
+"cat": "Sniper Rifles",
+"rarity": "Restricted",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "AWP | Safari Mesh",
+"cat": "Sniper Rifles",
+"rarity": "Consumer Grade",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "SSG 08 | Blood in the Water",
+"cat": "Sniper Rifles",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "SSG 08 | Dragonfire",
+"cat": "Sniper Rifles",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "SCAR-20 | Cyrex",
+"cat": "Sniper Rifles",
+"rarity": "Restricted",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Glock-18 | Fade",
+"cat": "Pistols",
+"rarity": "Restricted",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Glock-18 | Water Elemental",
+"cat": "Pistols",
+"rarity": "Restricted",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Glock-18 | Bunsen Burner",
+"cat": "Pistols",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Glock-18 | Candy Apple",
+"cat": "Pistols",
+"rarity": "Mil-Spec",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "USP-S | Kill Confirmed",
+"cat": "Pistols",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "USP-S | Neo-Noir",
+"cat": "Pistols",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "USP-S | Orion",
+"cat": "Pistols",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Desert Eagle | Blaze",
+"cat": "Pistols",
+"rarity": "Restricted",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Desert Eagle | Printstream",
+"cat": "Pistols",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Desert Eagle | Code Red",
+"cat": "Pistols",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "P250 | Sand Dune",
+"cat": "Pistols",
+"rarity": "Consumer Grade",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "P250 | Asiimov",
+"cat": "Pistols",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "P250 | Muertos",
+"cat": "Pistols",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Five-SeveN | Hyper Beast",
+"cat": "Pistols",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Tec-9 | Fuel Injector",
+"cat": "Pistols",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "CZ75-Auto | Victoria",
+"cat": "Pistols",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Dual Berettas | Cobalt Quartz",
+"cat": "Pistols",
+"rarity": "Restricted",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "R8 Revolver | Fade",
+"cat": "Pistols",
+"rarity": "Restricted",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "MP9 | Hot Rod",
+"cat": "SMGs",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "MAC-10 | Neon Rider",
+"cat": "SMGs",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "MAC-10 | Silver",
+"cat": "SMGs",
+"rarity": "Industrial Grade",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "P90 | Asiimov",
+"cat": "SMGs",
+"rarity": "Covert",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "P90 | Death by Kitty",
+"cat": "SMGs",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "UMP-45 | Primal Saber",
+"cat": "SMGs",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "MP7 | Bloodsport",
+"cat": "SMGs",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "PP-Bizon | Judgement of Anubis",
+"cat": "SMGs",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "MP5-SD | Phosphor",
+"cat": "SMGs",
+"rarity": "Restricted",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Nova | Hyper Beast",
+"cat": "Shotguns",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "XM1014 | Tranquility",
+"cat": "Shotguns",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "MAG-7 | Bulldozer",
+"cat": "Shotguns",
+"rarity": "Restricted",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Sawed-Off | The Kraken",
+"cat": "Shotguns",
+"rarity": "Classified",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "Negev | Power Loader",
+"cat": "Machineguns",
+"rarity": "Mil-Spec",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "M249 | Nebula Crusader",
+"cat": "Machineguns",
+"rarity": "Restricted",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Karambit | Doppler",
+"cat": "Knives",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Karambit | Fade",
+"cat": "Knives",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ M9 Bayonet | Doppler",
+"cat": "Knives",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Butterfly Knife | Fade",
+"cat": "Knives",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Bayonet | Tiger Tooth",
+"cat": "Knives",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Flip Knife | Marble Fade",
+"cat": "Knives",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Huntsman Knife | Slaughter",
+"cat": "Knives",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Talon Knife | Crimson Web",
+"cat": "Knives",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Skeleton Knife | Case Hardened",
+"cat": "Knives",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Gut Knife | Forest DDPAT",
+"cat": "Knives",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Sport Gloves | Pandora's Box",
+"cat": "Gloves",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Driver Gloves | King Snake",
+"cat": "Gloves",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Specialist Gloves | Crimson Kimono",
+"cat": "Gloves",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Hand Wraps | Cobalt Skulls",
+"cat": "Gloves",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Moto Gloves | Spearmint",
+"cat": "Gloves",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+},
+{
+"name": "★ Hydra Gloves | Case Hardened",
+"cat": "Gloves",
+"rarity": "Extraordinary",
+"min": 0,
+"max": 1,
+"image": ""
+}
+]
