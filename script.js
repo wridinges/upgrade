@@ -30,9 +30,9 @@ document.addEventListener('error',e=>{const t=e.target;if(t.tagName=='IMG'&&!t.d
 const srt=(a,m)=>a.sort((x,y)=>m=='pa'?x.price-y.price:m=='r'?y.rar-x.rar||y.price-x.price:y.price-x.price);
 const opt=(a,all)=>(all?`<option value="">${all}</option>`:'')+a.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
 // звук
-let ac;const tone=(f,d=.12,t='sine')=>{if(!S.snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
+let ac;const tone=(f,d=.12,t='sine')=>{if(!S.snd||S.vol===0)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.16*(S.vol??.5),ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2000)};
-const chance=()=>src&&tgt?Math.min(100,src.price/tgt.price*100):0;
+const chance=()=>src&&tgt?Math.min(75,src.price/tgt.price*100):0;
 const slot=(o,t)=>o?`<div style="display:contents"><img src="${o.img||ph(o)}" data-p="${ph(o)}" alt=""><b>${o.name}</b><small>${(o.rl||R[o.rar])} · ${(o.so?'Standoff 2':W[o.w])}${o.f!=null?' · float '+o.f:''}</small><span>$${o.price.toFixed(2)}</span></div>`:`<div class="empty">${t}</div>`;
 function renderUp(){
  const sl=$('#sl'),sr=$('#sr');sl.innerHTML=slot(src,'Выберите свой предмет ниже');sr.innerHTML=slot(tgt,'Выберите цель');
@@ -54,8 +54,8 @@ function renderCat(){
 }
 function renderHis(){
  const t=S.w+S.l;$('#st').innerHTML=`<div><b>${S.w}</b>Победы</div><div><b>${S.l}</b>Поражения</div><div><b>${t?(S.w/t*100).toFixed(1):0}%</b>Винрейт</div>`;
- $('#hl').innerHTML=S.hist.map(h=>`<div class="h ${h.win?'w':'l'}"><span>${h.src} → ${h.tgt}</span><span>${h.pc.toFixed(2)}% · ${h.win?'ВЫИГРЫШ':'ПРОИГРЫШ'} · ${new Date(h.t).toLocaleTimeString()}</span></div>`).join('')||'<p class="empty">Пока пусто</p>';
- $('#feed').innerHTML=S.hist.slice(0,12).map(h=>`<span style="border-color:${h.win?'#3ddc84':'#e0405a'}">${h.src} → ${h.tgt}</span>`).join('')||'<span>нет данных</span>';
+ $('#hl').innerHTML=S.hist.map(h=>`<div class="h ${h.win?'w':h.sv?'s':'l'}"><span>${h.src} → ${h.tgt}</span><span>${h.pc.toFixed(2)}% · ${h.win?'ВЫИГРЫШ':h.sv?'СПАСЁН ДИФУЗОМ':'ПРОИГРЫШ'} · ${new Date(h.t).toLocaleTimeString()}</span></div>`).join('')||'<p class="empty">Пока пусто</p>';
+ $('#feed').innerHTML=S.hist.slice(0,12).map(h=>`<span style="border-color:${h.win?'#3ddc84':h.sv?'#3b82f6':'#e0405a'}">${h.src} → ${h.tgt}</span>`).join('')||'<span>нет данных</span>';
 }
 function view(){
  $('#bal').textContent=isA()?'∞':'$'+S.bal.toFixed(2);$('#tot').textContent=`Инвентарь: $${S.inv.reduce((a,i)=>a+i.price,0).toFixed(2)} · ${S.w}W/${S.l}L`;
@@ -63,18 +63,18 @@ function view(){
 }
 function go(){
  const pc=chance();if(busy||!src||!tgt||pc<=0)return;busy=true;$('#go').disabled=true;
- const win=Math.random()*100<pc,z=pc*3.6;
- const ang=win?Math.random()*z:z+Math.random()*(360-z);
- rot=Math.ceil(rot/360)*360+1800+ang;const n=$('#needle');n.style.transition='transform 4.5s cubic-bezier(.12,.6,.1,1)';n.style.transform=`rotate(${rot}deg)`;
- for(let i=0;i<32;i++)setTimeout(()=>tone(300+i*14,.04,'square'),4300*Math.pow(i/32,1.7));
+ const z=pc*3.6,roll=Math.random()*360,win=roll<z,sv=!win&&roll>=168&&roll<192,T=S.fast?1500:4500;
+ rot=Math.ceil(rot/360)*360+1080+roll;const n=$('#needle');n.style.transition=`transform ${T}ms cubic-bezier(.12,.6,.1,1)`;n.style.transform=`rotate(${rot}deg)`;
+ for(let i=0;i<32;i++)setTimeout(()=>tone(300+i*14,.04,'square'),(T-200)*Math.pow(i/32,1.7));
  setTimeout(()=>{
-  const s=src,t=tgt;S.inv=S.inv.filter(i=>i.uid!==s.uid);let got=null;
-  if(win){got=mk(DB[t.id],2);S.inv.push(got);S.w++;tgt=null}else S.l++;
-  S.hist.unshift({t:Date.now(),src:s.name,tgt:t.name,pc,win});S.hist=S.hist.slice(0,50);src=null;busy=false;
-  win?[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25),i*120)):[220,165,110].forEach((f,i)=>setTimeout(()=>tone(f,.3,'sawtooth'),i*150));
-  const o=win?got:s;$('#ov').innerHTML=`<div class="res ${win?'win':'lose'}"><h1>${win?'ПОБЕДА!':'ПРОИГРЫШ'}</h1><img style="--c:${C[o.rar]}" src="${o.img||ph(o)}" data-p="${ph(o)}" alt=""><h2>${o.name}</h2><p>${win?'Скин добавлен в инвентарь · $'+o.price.toFixed(2):'Предмет потерян'} · шанс был ${pc.toFixed(2)}%</p><p class="empty">Нажмите, чтобы закрыть</p></div>`;
+  const s=src,t=tgt;let got=null;
+  if(win){S.inv=S.inv.filter(i=>i.uid!==s.uid);got=mk(DB[t.id],t.w);S.inv.push(got);S.w++;tgt=null}
+  else if(!sv){S.inv=S.inv.filter(i=>i.uid!==s.uid);S.l++}
+  S.hist.unshift({t:Date.now(),src:s.name,tgt:t.name,pc,win,sv});S.hist=S.hist.slice(0,50);if(!sv)src=null;busy=false;
+  win?[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25),i*120)):sv?[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.25),i*120)):[220,165,110].forEach((f,i)=>setTimeout(()=>tone(f,.3,'sawtooth'),i*150));
+  const o=win?got:s;$('#ov').innerHTML=`<div class="res ${win?'win':sv?'save':'lose'}"><h1>${win?'ПОБЕДА!':sv?'ДИФУЗ СПАС!':'ПРОИГРЫШ'}</h1><img style="--c:${C[o.rar]}" src="${o.img||ph(o)}" data-p="${ph(o)}" alt=""><h2>${o.name}</h2><p>${win?'Скин добавлен в инвентарь · $'+o.price.toFixed(2):sv?'Стрелка попала на дифуз — предмет сохранён':'Предмет потерян'} · шанс был ${pc.toFixed(2)}%</p><p class="empty">Нажмите, чтобы закрыть</p></div>`;
   $('#ov').classList.add('on');view();
- },4700);
+ },T+200);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i,w=+b.dataset.w;
@@ -159,6 +159,15 @@ function renderLb(){
  const k=$('#ls').value;rows.sort((a,b)=>b[k]-a[k]);
  $('#lt').innerHTML=rows.length?`<table class="lb"><tr><th>#</th><th>Игрок</th><th>Состояние</th><th>W/L</th><th>Винрейт</th></tr>${rows.map((r,i)=>`<tr class="${r.n==U?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${r.n}</td><td>$${r.nw.toFixed(2)}</td><td>${r.w}/${r.l}</td><td>${r.wr.toFixed(1)}%</td></tr>`).join('')}</table>`:'<p class="empty">Пока нет игроков</p>';
 }
+// быстрый выбор цели и настройки
+$('#pre').onclick=e=>{const b=e.target.closest('[data-x]');if(!b||busy)return;if(!src)return toast('Сначала выберите свой предмет');
+ const T=src.price*+b.dataset.x,l=[];DB.forEach(s=>{for(let w=0;w<5;w++){const p=price(s,w);if(p>src.price)l.push([Math.abs(p/T-1),s,w])}});
+ if(!l.length)return toast('Нет подходящей цели');l.sort((a,b)=>a[0]-b[0]);const[,s,w]=l[Math.random()*Math.min(8,l.length)|0];tgt=cOf(s,w);view()};
+$('#gear').onclick=()=>{$('#cfgv').value=(S.vol??.5)*100;$('#cfgs').checked=S.snd;$('#cfgf').checked=!!S.fast;$('#cfg').classList.add('on')};
+$('#cfgv').oninput=e=>{S.vol=e.target.value/100;save()};$('#cfgv').onchange=()=>tone(660,.15);
+$('#cfgs').onchange=e=>{S.snd=e.target.checked;view()};$('#cfgf').onchange=e=>{S.fast=e.target.checked;save()};
+$('#cfgr').onclick=()=>{if(confirm('Сбросить весь прогресс этого аккаунта?')){S=DEF();save();enter(U);$('#cfg').classList.remove('on')}};
+$('#cfg').onclick=e=>{if(e.target.id=='cfg'||e.target.id=='cfgx')$('#cfg').classList.remove('on')};
 // аккаунты (демо, хранятся в браузере)
 const ACC=()=>JSON.parse(localStorage.getItem('cs2up_acc')||'{}');let amode='in';
 const hash=async x=>{try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cs2up'+x)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return btoa(unescape(encodeURIComponent('cs2up'+x)))}};

@@ -3,18 +3,19 @@
 <title>CS2 UPGRADER</title><link rel="stylesheet" href="style.css"></head><body>
 <header>
  <div class="logo">CS2 <b>UPGRADER</b></div>
-  <div class="me"><button id="snd" title="Звук">🔊</button><div class="prof"><span class="av">👤</span><div><small id="un">Гость</small><div id="tot"></div></div></div><div class="bal"><span id="bal"></span><button id="top" title="Пополнить +$1000 (демо)">+</button></div><button id="out" title="Выйти">⎋</button></div>
+  <div class="me"><button id="snd" title="Звук">🔊</button><button id="gear" title="Настройки">⚙️</button><div class="prof"><span class="av">👤</span><div><small id="un">Гость</small><div id="tot"></div></div></div><div class="bal"><span id="bal"></span><button id="top" title="Пополнить +$1000 (демо)">+</button></div><button id="out" title="Выйти">⎋</button></div>
 </header>
 <main>
 <section id="up" class="pg on">
  <div class="stage">
   <div class="slot" id="sl"></div>
   <div class="mid">
-   <div class="wheel"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/></svg><div id="needle"><i></i></div><div class="pc"><b id="pct">0%</b><small>шанс</small></div></div>
-   <button id="go">UPGRADE</button>
+   <div class="wheel"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/><circle id="dfa" cx="60" cy="60" r="52" transform="rotate(78 60 60)"/></svg><div class="dfz" title="Дифуз">🔧🔧🔧</div><div id="needle"><i></i></div><div class="pc"><b id="pct">0%</b><small>шанс</small></div></div>
+   <button id="go">UPGRADE</button><small class="dfn">🔧 Попадёте на дифуз внизу круга — проигрыш отменится (1 раз)</small>
   </div>
   <div class="slot" id="sr"></div>
  </div>
+ <div class="pre" id="pre"><span>Быстрый выбор цели:</span><button data-x="2">50%</button><button data-x="4">25%</button><button data-x="10">10%</button><button data-x="33.34">3%</button><i></i><button data-x="2">2x</button><button data-x="3">3x</button><button data-x="5">5x</button></div>
  <div class="two">
   <div><h3>Ваш инвентарь — выберите предмет</h3><div class="grid mini" id="ug1"></div></div>
   <div><h3>Цель (Field-Tested)</h3><input id="us" placeholder="Поиск цели…"><div class="grid mini" id="ug2"></div></div>
@@ -40,5 +41,5 @@
 </main>
 <footer><b>Последние апгрейды:</b><div id="feed"></div><small>Демо-режим: цены демонстрационные, реальных платежей и торговли нет.</small></footer>
 <nav id="nav" class="dock"><button data-p="up" class="on"><span>⚡</span><small>Апгрейд</small></button><button data-p="cases"><span>🎁</span><small>Кейсы</small></button><button data-p="inv"><span>🎒</span><small>Инвентарь</small></button><button data-p="cat"><span>🔫</span><small>Каталог</small></button><button data-p="his"><span>📜</span><small>История</small></button><button data-p="lb"><span>🏆</span><small>Лидеры</small></button></nav>
-<div id="au" class="on"><form id="af"><h2>CS2 <b>UPGRADER</b></h2><div class="tabs"><button type="button" data-m="in" class="on">Вход</button><button type="button" data-m="reg">Регистрация</button></div><input id="au1" placeholder="Логин" autocomplete="username" maxlength="20"><input id="au2" type="password" placeholder="Пароль" autocomplete="current-password"><p id="ae"></p><button class="big" id="ab" disabled>Загрузка базы…</button><small>Демо-аккаунты хранятся только в вашем браузере. Не используйте реальные пароли.</small></form></div><div id="ov"></div><div id="toast"></div>
+<div id="au" class="on"><form id="af"><h2>CS2 <b>UPGRADER</b></h2><div class="tabs"><button type="button" data-m="in" class="on">Вход</button><button type="button" data-m="reg">Регистрация</button></div><input id="au1" placeholder="Логин" autocomplete="username" maxlength="20"><input id="au2" type="password" placeholder="Пароль" autocomplete="current-password"><p id="ae"></p><button class="big" id="ab" disabled>Загрузка базы…</button><small>Демо-аккаунты хранятся только в вашем браузере. Не используйте реальные пароли.</small></form></div><div id="cfg"><div class="box"><h2>⚙️ Настройки</h2><label>Громкость <input type="range" id="cfgv" min="0" max="100"></label><label><input type="checkbox" id="cfgs"> Звуковые эффекты</label><label><input type="checkbox" id="cfgf"> Быстрая анимация апгрейда</label><button id="cfgr">Сбросить прогресс аккаунта</button><button id="cfgx" class="ok">Готово</button></div></div><div id="ov"></div><div id="toast"></div>
 <script src="script.js"></script></body></html>
