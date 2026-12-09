@@ -8,7 +8,7 @@ SEED='AK-47|Redline|Rifles|Classified;AK-47|Vulcan|Rifles|Covert;AK-47|Fire Serp
 $=s=>document.querySelector(s);
 const DEF=()=>({bal:500,inv:[],hist:[],w:0,l:0,snd:true,init:false,coins:1000});
 let DB=[],CATS=[],S=DEF(),U=localStorage.getItem('cs2up_u'),src=null,tgt=null,busy=false,lim=60,rot=0,srcName='';
-const save=()=>{if(U)localStorage.setItem('cs2up:'+U,JSON.stringify(S))};
+const save=()=>{if(U){localStorage.setItem('cs2up:'+U,JSON.stringify(S));if(SES)push()}};
 const rarIdx=(n,c)=>{if(/knives|gloves/i.test(c))return 6;n=String(n||'').toLowerCase();if(n.startsWith('contra'))return 6;const i=R.findIndex(r=>n.startsWith(r.toLowerCase().slice(0,5)));return i<0?2:i};
 const wearOf=f=>{const i=WB.findIndex(b=>f<b[1]);return i<0?4:i};
 const price=(s,w)=>Math.max(.03,+(s.base*M[w]).toFixed(2));
@@ -59,7 +59,7 @@ function renderHis(){
 }
 function view(){
  $('#bal').textContent=isA()?'∞':'$'+S.bal.toFixed(2);$('#tot').textContent=`Инвентарь: $${S.inv.reduce((a,i)=>a+i.price,0).toFixed(2)} · ${S.w}W/${S.l}L`;
- $('#snd').textContent=S.snd?'🔊':'🔇';renderUp();renderInv();renderCat();renderHis();renderLb();renderCases();renderPaid();renderCx();save();
+ $('#snd').textContent=S.snd?'🔊':'🔇';renderUp();renderInv();renderCat();renderHis();renderLb();renderCases();renderPaid();renderCx();renderWin();save();
 }
 function go(){
  const pc=chance();if(busy||!src||!tgt||pc<=0)return;busy=true;$('#go').disabled=true;
@@ -70,7 +70,7 @@ function go(){
   const s=src,t=tgt;let got=null;
   if(win){S.inv=S.inv.filter(i=>i.uid!==s.uid);got=mk(DB[t.id],t.w);S.inv.push(got);S.w++;tgt=null}
   else if(!sv){S.inv=S.inv.filter(i=>i.uid!==s.uid);S.l++}
-  S.hist.unshift({t:Date.now(),src:s.name,tgt:t.name,pc,win,sv});S.hist=S.hist.slice(0,50);if(!sv)src=null;busy=false;
+  xp(win?50:30);S.hist.unshift({t:Date.now(),src:s.name,tgt:t.name,pc,win,sv});S.hist=S.hist.slice(0,50);if(!sv)src=null;busy=false;
   win?[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25),i*120)):sv?[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,.25),i*120)):[220,165,110].forEach((f,i)=>setTimeout(()=>tone(f,.3,'sawtooth'),i*150));
   const o=win?got:s;$('#ov').innerHTML=`<div class="res ${win?'win':sv?'save':'lose'}"><h1>${win?'ПОБЕДА!':sv?'ДИФУЗ СПАС!':'ПРОИГРЫШ'}</h1><img style="--c:${C[o.rar]}" src="${o.img||ph(o)}" data-p="${ph(o)}" alt=""><h2>${o.name}</h2><p>${win?'Скин добавлен в инвентарь · $'+o.price.toFixed(2):sv?'Стрелка попала на дифуз — предмет сохранён':'Предмет потерян'} · шанс был ${pc.toFixed(2)}%</p><p class="empty">Нажмите, чтобы закрыть</p></div>`;
   $('#ov').classList.add('on');view();
@@ -84,7 +84,7 @@ document.addEventListener('click',e=>{
  if(a=='sell'||a=='del'){const o=S.inv.find(x=>x.uid==i);if(!o)return;if(a=='sell')S.bal+=o.price;S.inv=S.inv.filter(x=>x!==o);if(src&&src.uid==o.uid)src=null}
  view();
 });
-$('#nav').onclick=e=>{const bt=e.target.closest('[data-p]');if(!bt)return;const p=bt.dataset.p;document.querySelectorAll('.pg,#nav button').forEach(x=>x.classList.remove('on'));$('#'+p).classList.add('on');bt.classList.add('on');scrollTo({top:0,behavior:'smooth'})};
+$('#nav').onclick=e=>{const bt=e.target.closest('[data-p]');if(!bt)return;const p=bt.dataset.p;document.querySelectorAll('.pg,#nav button').forEach(x=>x.classList.remove('on'));$('#'+p).classList.add('on');bt.classList.add('on');scrollTo({top:0,behavior:'smooth'});if(p=='lb'&&SES)loadLb()};
 $('#go').onclick=go;$('#ov').onclick=()=>$('#ov').classList.remove('on');
 $('#top').onclick=()=>{S.bal+=1000;tone(880,.1);view()};
 $('#snd').onclick=()=>{S.snd=!S.snd;view()};
@@ -95,24 +95,24 @@ const DAY=864e5,WT=[40,28,17,9,4,1.6,.4];
 const left=k=>isA()?0:Math.max(0,(S[k]||0)+DAY-Date.now());
 const fmt=ms=>{const s=Math.ceil(ms/1000);return[s/3600|0,s%3600/60|0,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
 function renderCases(){[['dd','Забрать дроп'],['dc','Открыть кейс']].forEach(([k,t])=>{const b=$('#'+k),l=left(k);b.disabled=busy||l>0;b.textContent=l>0?'Следующий через '+fmt(l):t})}
-setInterval(renderCases,1000);
+setInterval(()=>{renderCases();renderWg()},1000);
 function pickSkin(mx){const w=Array.isArray(mx)?mx:WT.slice(0,mx+1);let r=Math.random()*w.reduce((a,b)=>a+b),i=0;while(r>=w[i]&&i<w.length-1)r-=w[i++];const l=DB.filter(s=>s.rar==i);return l.length?l[Math.random()*l.length|0]:DB[Math.random()*DB.length|0]}
 function reveal(o,t){$('#ov').innerHTML=`<div class="res win"><h1>${t}</h1><img style="--c:${C[o.rar]}" src="${o.img||ph(o)}" data-p="${ph(o)}" alt=""><h2>${o.name}</h2><p>${(o.rl||R[o.rar])} · ${(o.so?'Standoff 2':W[o.w])} · $${o.price.toFixed(2)} · добавлен в инвентарь</p><p class="empty">Нажмите, чтобы закрыть</p></div>`;$('#ov').classList.add('on')}
-$('#dd').onclick=()=>{if(busy||left('dd'))return;const o=mk(pickSkin(2),Math.random()*5|0);S.dd=Date.now();S.bal+=2;S.inv.push(o);[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*110));reveal(o,'ДРОП +$2');view()};
+$('#dd').onclick=()=>{if(busy||left('dd'))return;const o=mk(pickSkin(2),Math.random()*5|0);S.dd=Date.now();S.bal+=2;xp(10);S.inv.push(o);[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*110));reveal(o,'ДРОП +$2');view()};
 const CASES=[
 {n:'Стартовый кейс',ic:'📦',cost:1,col:'#b0c3d9',d:'Consumer – Restricted',w:[50,30,15,5,0,0,0]},
 {n:'Классический кейс',ic:'🧰',cost:6,col:'#4b69ff',d:'Industrial – Covert',w:[0,20,45,25,9,1,0]},
 {n:'Элитный кейс',ic:'💎',cost:25,col:'#d32ce6',d:'Restricted – Extraordinary',w:[0,0,0,55,33,11.5,.5]},
 {n:'Золотой кейс',ic:'🗡️',cost:150,col:'#e4ae39',d:'Covert + ножи и перчатки (8%)',w:[0,0,0,0,0,92,8]}];
 function renderPaid(){$('#pcs').innerHTML=CASES.map((c,i)=>`<div class="card" style="--c:${c.col}"><div class="ci">${c.ic}</div><b>${c.n}</b><small>${c.d}</small><span class="pr">$${c.cost.toFixed(2)}</span><div class="bt"><button data-k="${i}"${busy||(!isA()&&S.bal<c.cost)?' disabled':''}>Открыть</button></div></div>`).join('')}
-function runReel(g,t){busy=true;const win=g(),k=$('#trk');S.inv.push(win);view();$('#reel').scrollIntoView({behavior:'smooth',block:'center'});
- k.innerHTML=Array.from({length:40},(_,i)=>i==34?win:g()).map(o=>`<div class="rc" style="--c:${C[o.rar]}"><img src="${o.img||ph(o)}" data-p="${ph(o)}" alt=""><small>${o.name.split(' | ')[1]||o.name}</small></div>`).join('');
- k.style.transition='none';k.style.transform='translateX(0)';k.offsetWidth;
- k.style.transition='transform 5s cubic-bezier(.1,.7,.1,1)';k.style.transform=`translateX(${-(34*148+74-$('#reel').offsetWidth/2+(Math.random()*80-40))}px)`;
- for(let i=0;i<30;i++)setTimeout(()=>tone(300+i*12,.04,'square'),4600*Math.pow(i/30,1.6));
- setTimeout(()=>{busy=false;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25),i*120));reveal(win,t);view()},5300)}
-$('#dc').onclick=()=>{if(busy||left('dc'))return;S.dc=Date.now();runReel(()=>mk(pickSkin(6),Math.random()*5|0),'ЕЖЕДНЕВНЫЙ КЕЙС')};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||busy)return;const c=CASES[+b.dataset.k];if(!isA()){if(S.bal<c.cost)return toast('Недостаточно средств на балансе');S.bal-=c.cost}runReel(()=>mk(pickSkin(c.w),Math.random()*5|0),c.n.toUpperCase())});
+function runReel(g,t,img){busy=true;const win=g(),x=$('#cx');S.inv.push(win);xp(25);view();
+ x.innerHTML=`<div class="cb"><img src="${img}" data-p="${boxArt({col:'#4b69ff',ic:'📦'})}" alt=""><div class="rays"></div></div>`;
+ document.body.classList.add('op');x.classList.add('on');
+ [0,550,1100].forEach((d,i)=>setTimeout(()=>tone(180+i*40,.15,'triangle'),d+150));
+ setTimeout(()=>{x.firstChild.classList.add('pop');tone(900,.35)},1750);
+ setTimeout(()=>{x.classList.remove('on');document.body.classList.remove('op');busy=false;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25),i*120));reveal(win,t);view()},2600)}
+$('#dc').onclick=()=>{if(busy||left('dc'))return;S.dc=Date.now();runReel(()=>mk(pickSkin(6),Math.random()*5|0),'ЕЖЕДНЕВНЫЙ КЕЙС',boxArt({col:'#ff6a00',ic:'🎁'}))};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||busy)return;const c=CASES[+b.dataset.k];if(!isA()){if(S.bal<c.cost)return toast('Недостаточно средств на балансе');S.bal-=c.cost}runReel(()=>mk(pickSkin(c.w),Math.random()*5|0),c.n.toUpperCase(),boxArt(c))});
 // кейсы CS2 (из API) и Standoff 2 (демо-набор с нарисованными картинками)
 const CSW=[0,0,79.92,15.98,3.2,.64,.26],SOW=[45,28,15,8,3.5,.5,.05],SOR=['Common','Uncommon','Rare','Epic','Legendary','Arcane','Nameless'];
 let CS=[],kl=24,pq='';
@@ -152,18 +152,51 @@ function renderCx(){const q=$('#kq').value.toLowerCase();if(q!==pq){kl=24;pq=q}
 $('#kmore').onclick=()=>{kl+=24;renderCx()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-o],[data-v]');if(!b)return;const[g,i]=(b.dataset.o||b.dataset.v).split(':'),c=(g=='cs'?CS:SOX)[+i];if(!c)return;
  if(b.dataset.v!=null){$('#ov').innerHTML=`<div class="res"><h2>${c.name}</h2><div class="grid mini its">${c.items.map(x=>`<div class="card" style="--c:${C[x.r]}"><img src="${itImg(x)}" data-p="${ph({rar:x.r,name:x.name})}" alt=""><b title="${x.name}">${x.name}</b><small>${x.so?SOR[x.r]:R[x.r]}</small></div>`).join('')}</div><p class="empty">Нажмите, чтобы закрыть</p></div>`;$('#ov').classList.add('on');return}
- if(busy)return;if(!isA()){if(S.bal<c.cost)return toast('Недостаточно средств на балансе');S.bal-=c.cost}runReel(()=>openCase(c),c.name.toUpperCase())});
+ if(busy)return;if(!isA()){if(S.bal<c.cost)return toast('Недостаточно средств на балансе');S.bal-=c.cost}runReel(()=>openCase(c),c.name.toUpperCase(),c.img||boxArt(c))});
 const isA=()=>U&&U.toLowerCase()=='admin';
 function renderLb(){
- const rows=Object.values(ACC()).filter(a=>a.n.toLowerCase()!='admin').map(a=>{const d=a.n==U?S:JSON.parse(localStorage.getItem('cs2up:'+a.n)||'null')||DEF(),iv=d.inv.reduce((x,i)=>x+i.price,0),t=d.w+d.l;return{n:a.n,nw:d.bal+iv,w:d.w,l:d.l,wr:t?d.w/t*100:0}});
+ const rows=SES?(LB||[]):Object.values(ACC()).filter(a=>a.n.toLowerCase()!='admin').map(a=>{const d=a.n==U?S:JSON.parse(localStorage.getItem('cs2up:'+a.n)||'null')||DEF(),iv=d.inv.reduce((x,i)=>x+i.price,0),t=d.w+d.l;return{n:a.n,nw:d.bal+iv,w:d.w,l:d.l,wr:t?d.w/t*100:0}});
  const k=$('#ls').value;rows.sort((a,b)=>b[k]-a[k]);
  $('#lt').innerHTML=rows.length?`<table class="lb"><tr><th>#</th><th>Игрок</th><th>Состояние</th><th>W/L</th><th>Винрейт</th></tr>${rows.map((r,i)=>`<tr class="${r.n==U?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${r.n}</td><td>$${r.nw.toFixed(2)}</td><td>${r.w}/${r.l}</td><td>${r.wr.toFixed(1)}%</td></tr>`).join('')}</table>`:'<p class="empty">Пока нет игроков</p>';
 }
+// Supabase (REST, без библиотек)
+const SB=window.CFG||{},cloud=()=>!!(SB.url&&SB.key&&!/YOUR/.test(SB.url+SB.key));
+let SES=JSON.parse(localStorage.getItem('cs2up_ses')||'null'),LB=null,pt;
+async function api(path,o={}){
+ if(SES&&path.startsWith('/rest')&&SES.expires_at-30<Date.now()/1000)await refresh();
+ const tok=path.startsWith('/auth')?SB.key:(SES?.access_token||SB.key);
+ const r=await fetch(SB.url+path,{...o,headers:{apikey:SB.key,Authorization:'Bearer '+tok,'Content-Type':'application/json',...o.headers}});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||j.error||'Ошибка сети');return j}
+const store=r=>{r.expires_at=r.expires_at||Math.floor(Date.now()/1000)+(r.expires_in||3600);SES=r;localStorage.setItem('cs2up_ses',JSON.stringify(r))};
+async function refresh(){store(await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:SES.refresh_token})}))}
+const push=()=>{clearTimeout(pt);pt=setTimeout(async()=>{try{await api('/rest/v1/profiles?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:SES.user.id,username:U,state:S,nw:S.bal+S.inv.reduce((a,i)=>a+i.price,0),w:S.w,l:S.l})})}catch(e){console.warn('sync',e.message)}},1200)};
+async function cloudEnter(r,name){store(r);let p=await api(`/rest/v1/profiles?id=eq.${r.user.id}&select=username,state`);
+ if(!p.length){await api('/rest/v1/profiles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({id:r.user.id,username:name,state:DEF(),nw:500,w:0,l:0})});p=[{username:name,state:null}]}
+ localStorage.setItem('cs2up:'+p[0].username,JSON.stringify(p[0].state||DEF()));enter(p[0].username)}
+async function loadLb(){try{LB=(await api('/rest/v1/profiles?select=username,nw,w,l&order=nw.desc&limit=100')).map(r=>({n:r.username,nw:+r.nw,w:r.w,l:r.l,wr:r.w+r.l?r.w/(r.w+r.l)*100:0}));renderLb()}catch{}}
+function authUi(){const c=cloud(),reg=amode=='reg';$('#au0').style.display=c?'':'none';$('#au1').style.display=(!c||reg)?'':'none';$('#au1').placeholder=c?'Ник':'Логин'}
+// зима: подарки, батлпасс, тема
+const xp=n=>{S.xp=Math.min(2000,(S.xp||0)+n)};
+const rew=n=>n%5==0?(n==20?'🔪 нож/перчатки':'🎁 скин'):'💵 $'+(1+n*.8).toFixed(2);
+const gift=(t,x)=>{$('#ov').innerHTML=`<div class="res win"><h1>${t}</h1><h2>${x}</h2><p class="empty">Нажмите, чтобы закрыть</p></div>`;$('#ov').classList.add('on')};
+function renderWg(){const b=$('#wgb');if(!b)return;const l=left('wgt'),n=S.wg||0;b.disabled=busy||l>0||n>=24;b.textContent=n>=24?'Все подарки получены':l>0?'Следующий через '+fmt(l):'Открыть подарок №'+(n+1)}
+function renderWin(){const x=S.xp||0,L=Math.min(20,x/100|0),n=S.wg||0,bl=S.bpl||[];
+ $('#adv').innerHTML=Array.from({length:24},(_,i)=>{const k=i+1;return`<div class="tile ${k<=n?'done':k==n+1?'cur':''}"><b>${k}</b><small>${k%6==0?(k==24?'🔪 нож/перчатки':'🎁 скин'):'💵 $'+(1+k*.75).toFixed(2)}</small>${k<=n?'✓':k==n+1?'🎁':'🔒'}</div>`}).join('');
+ $('#bpt').textContent=`Уровень ${L}/20 · ${L>=20?'максимум':x%100+'/100 XP до следующего'}. XP: +25 за кейс, +30/50 за апгрейд, +10 за дроп и подарки.`;$('#bpi').style.width=(L>=20?100:x%100)+'%';
+ $('#bpg').innerHTML=Array.from({length:20},(_,i)=>{const k=i+1,c=bl.includes(k);return`<div class="tile ${c?'done':k<=L?'cur':''}"><b>${k}</b><small>${rew(k)}</small>${c?'✓':k<=L?`<button data-bp="${k}">Забрать</button>`:'🔒'}</div>`}).join('');renderWg()}
+$('#wgb').onclick=()=>{const n=(S.wg||0)+1;if(busy||left('wgt')||n>24)return;S.wg=n;S.wgt=Date.now();xp(10);
+ if(n%6==0){const o=mk(pickSkin(n==24?[0,0,0,0,0,0,1]:Math.min(2+n/6|0,5)),Math.random()*5|0);S.inv.push(o);reveal(o,'ПОДАРОК №'+n)}else{const v=+(1+n*.75).toFixed(2);S.bal+=v;gift('🎁 ПОДАРОК №'+n,'+$'+v.toFixed(2))}
+ [523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*110));view()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(!b||busy)return;const n=+b.dataset.bp,L=Math.min(20,(S.xp||0)/100|0);S.bpl=S.bpl||[];if(n>L||S.bpl.includes(n))return;S.bpl.push(n);
+ if(n%5==0){const o=mk(pickSkin(n==20?[0,0,0,0,0,0,1]:n/5+2),Math.random()*5|0);S.inv.push(o);reveal(o,'БАТЛПАСС · УРОВЕНЬ '+n)}else{const v=+(1+n*.8).toFixed(2);S.bal+=v;gift('БАТЛПАСС · УРОВЕНЬ '+n,'+$'+v.toFixed(2))}view()});
+const TH=()=>localStorage.getItem('cs2up_th')||([11,0,1].includes(new Date().getMonth())?'winter':'dark');
+function theme(){const w=TH()=='winter';document.body.classList.toggle('winter',w);$('#snow').innerHTML=w?Array.from({length:45},()=>`<i style="left:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-duration:${6+Math.random()*10}s;animation-delay:-${Math.random()*12}s">❄</i>`).join(''):''}
+$('#cfgw').onchange=e=>{localStorage.setItem('cs2up_th',e.target.checked?'winter':'dark');theme()};
 // быстрый выбор цели и настройки
 $('#pre').onclick=e=>{const b=e.target.closest('[data-x]');if(!b||busy)return;if(!src)return toast('Сначала выберите свой предмет');
  const T=src.price*+b.dataset.x,l=[];DB.forEach(s=>{for(let w=0;w<5;w++){const p=price(s,w);if(p>src.price)l.push([Math.abs(p/T-1),s,w])}});
  if(!l.length)return toast('Нет подходящей цели');l.sort((a,b)=>a[0]-b[0]);const[,s,w]=l[Math.random()*Math.min(8,l.length)|0];tgt=cOf(s,w);view()};
-$('#gear').onclick=()=>{$('#cfgv').value=(S.vol??.5)*100;$('#cfgs').checked=S.snd;$('#cfgf').checked=!!S.fast;$('#cfg').classList.add('on')};
+$('#gear').onclick=()=>{$('#cfgv').value=(S.vol??.5)*100;$('#cfgs').checked=S.snd;$('#cfgf').checked=!!S.fast;$('#cfgw').checked=TH()=='winter';$('#cfg').classList.add('on')};
 $('#cfgv').oninput=e=>{S.vol=e.target.value/100;save()};$('#cfgv').onchange=()=>tone(660,.15);
 $('#cfgs').onchange=e=>{S.snd=e.target.checked;view()};$('#cfgf').onchange=e=>{S.fast=e.target.checked;save()};
 $('#cfgr').onclick=()=>{if(confirm('Сбросить весь прогресс этого аккаунта?')){S=DEF();save();enter(U);$('#cfg').classList.remove('on')}};
@@ -173,22 +206,44 @@ const ACC=()=>JSON.parse(localStorage.getItem('cs2up_acc')||'{}');let amode='in'
 const hash=async x=>{try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cs2up'+x)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return btoa(unescape(encodeURIComponent('cs2up'+x)))}};
 function enter(u){U=u;localStorage.setItem('cs2up_u',u);S=JSON.parse(localStorage.getItem('cs2up:'+u)||'null')||DEF();
  if(!S.init){const l=DB.filter(s=>s.rar<=3);for(let k=0;k<3&&l.length;k++)S.inv.push(mk(l[Math.floor(Math.random()*l.length)],Math.floor(Math.random()*5)));S.init=true}
- S.inv=S.inv.filter(o=>o.name);if(S.coins==null)S.coins=1000;src=tgt=null;$('#un').textContent=u;$('#au').classList.remove('on');view()}
-document.querySelectorAll('#au [data-m]').forEach(b=>b.onclick=()=>{amode=b.dataset.m;document.querySelectorAll('#au [data-m]').forEach(x=>x.classList.toggle('on',x==b));$('#ab').textContent=amode=='in'?'Войти':'Создать аккаунт';$('#ae').textContent=''});
-$('#af').onsubmit=async e=>{e.preventDefault();await ready;const u=$('#au1').value.trim(),p=$('#au2').value,A=ACC(),k=u.toLowerCase(),er=$('#ae');
- if(!/^[\w\u0400-\u04FF-]{3,20}$/.test(u))return er.textContent='Логин: 3–20 символов (буквы, цифры, _ -)';
- if(p.length<4)return er.textContent='Пароль минимум 4 символа';
- const h=await hash(k+':'+p);
- if(amode=='reg'){if(A[k])return er.textContent='Такой логин уже занят';A[k]={n:u,h};localStorage.setItem('cs2up_acc',JSON.stringify(A));
-  const old=localStorage.getItem('cs2up');if(old&&!localStorage.getItem('cs2up_mig')){localStorage.setItem('cs2up:'+u,old);localStorage.setItem('cs2up_mig','1')}}
- else if(!A[k]||A[k].h!==h)return er.textContent='Неверный логин или пароль';
- er.textContent='';$('#au2').value='';enter(A[k].n)};
-$('#out').onclick=()=>{if(busy)return;localStorage.removeItem('cs2up_u');U=null;S=DEF();src=tgt=null;$('#un').textContent='Гость';$('#au').classList.add('on')};
+ S.inv=S.inv.filter(o=>o.name);if(S.coins==null)S.coins=1000;src=tgt=null;if(SES)loadLb();$('#un').textContent=u;$('#au').classList.remove('on');view()}
+document.querySelectorAll('#au [data-m]').forEach(b=>b.onclick=()=>{amode=b.dataset.m;document.querySelectorAll('#au [data-m]').forEach(x=>x.classList.toggle('on',x==b));$('#ab').textContent=amode=='in'?'Войти':'Создать аккаунт';$('#ae').textContent='';authUi()});
+$('#af').onsubmit=async e=>{e.preventDefault();await ready;const er=$('#ae'),em=$('#au0').value.trim(),u=$('#au1').value.trim(),p=$('#au2').value;er.textContent='';
+ const nameOk=/^[\w\u0400-\u04FF-]{3,20}$/.test(u);
+ try{
+ if(cloud()){
+  if(!/^\S+@\S+\.\S+$/.test(em))return er.textContent='Введите корректный email';
+  if(p.length<6)return er.textContent='Пароль минимум 6 символов';
+  if(amode=='reg'){
+   if(!nameOk||/admin/i.test(u))return er.textContent='Ник: 3–20 символов (буквы, цифры, _ -), без «admin»';
+   if((await api(`/rest/v1/profiles?username=eq.${encodeURIComponent(u)}&select=id`)).length)return er.textContent='Ник уже занят';
+   const r=await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:em,password:p,data:{username:u}})});
+   if(!r.access_token)return er.textContent='Аккаунт создан. Подтвердите email и войдите (или отключите «Confirm email» в Supabase).';
+   await cloudEnter(r,u)}
+  else{const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:em,password:p})});await cloudEnter(r,r.user?.user_metadata?.username||'Игрок')}
+ }else{
+  const A=ACC(),k=u.toLowerCase();
+  if(!nameOk)return er.textContent='Логин: 3–20 символов (буквы, цифры, _ -)';
+  if(p.length<4)return er.textContent='Пароль минимум 4 символа';
+  const h=await hash(k+':'+p);
+  if(amode=='reg'){if(A[k])return er.textContent='Такой логин уже занят';A[k]={n:u,h};localStorage.setItem('cs2up_acc',JSON.stringify(A));
+   const old=localStorage.getItem('cs2up');if(old&&!localStorage.getItem('cs2up_mig')){localStorage.setItem('cs2up:'+u,old);localStorage.setItem('cs2up_mig','1')}}
+  else if(!A[k]||A[k].h!==h)return er.textContent='Неверный логин или пароль';
+  enter(A[k].n)}
+ $('#au2').value=''}catch(x){er.textContent=x.message}};
+$('#ag').onclick=async()=>{await ready;const er=$('#ae');er.textContent='';
+ try{const nm='Гость-'+Math.random().toString(36).slice(2,6);
+  if(cloud())await cloudEnter(await api('/auth/v1/signup',{method:'POST',body:'{}'}),nm);else enter(nm)}
+ catch(x){er.textContent=x.message+' (в Supabase включите Anonymous sign-ins)'}};
+$('#out').onclick=()=>{if(busy)return;if(/^Гость-/.test(U)&&!confirm('Гостевой аккаунт будет потерян после выхода. Выйти?'))return;SES=null;localStorage.removeItem('cs2up_ses');localStorage.removeItem('cs2up_u');U=null;S=DEF();src=tgt=null;$('#un').textContent='Гость';$('#au').classList.add('on')};
 const ready=load().then(async()=>{
  $('#ic').innerHTML=opt(CATS,'Все типы');$('#cc').innerHTML=opt(CATS,'Все типы');$('#iw').innerHTML=opt(W,'Любой износ');
  $('#cr').innerHTML=opt(R,'Любая редкость');$('#cw').innerHTML=opt(W);$('#cw').value=2;
  $('#ab').disabled=false;$('#ab').textContent=amode=='in'?'Войти':'Создать аккаунт';
  {const A=ACC();A.admin={n:'admin',h:await hash('admin:67678142')};localStorage.setItem('cs2up_acc',JSON.stringify(A))}
- if(U&&ACC()[U.toLowerCase()])enter(U);
+ if(cloud()&&SES){try{await refresh();const r=await api(`/rest/v1/profiles?id=eq.${SES.user.id}&select=username,state`);if(r[0]){localStorage.setItem('cs2up:'+r[0].username,JSON.stringify(r[0].state||DEF()));enter(r[0].username)}}catch{if(U&&localStorage.getItem('cs2up:'+U))enter(U)}}
+ else if(!cloud()&&U&&(ACC()[U.toLowerCase()]||/^Гость-/.test(U)))enter(U);
  fetchCs();
 });
+
+authUi();theme();
