@@ -1,2 +1,2 @@
-// Вставьте данные вашего проекта Supabase: Project Settings → API
-window.CFG={url:'https://YOUR-PROJECT.supabase.co',key:'YOUR-ANON-PUBLIC-KEY'};
+// Вставьте данные вашего проекта Supabase: Settings → API Keys: ключ sb_publishable_... (или legacy anon)
+window.CFG={url:'https://YOUR-PROJECT.supabase.co',key:'YOUR-PUBLISHABLE-KEY'};

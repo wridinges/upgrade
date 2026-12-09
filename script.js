@@ -8,7 +8,9 @@ SEED='AK-47|Redline|Rifles|Classified;AK-47|Vulcan|Rifles|Covert;AK-47|Fire Serp
 $=s=>document.querySelector(s);
 const DEF=()=>({bal:500,inv:[],hist:[],w:0,l:0,snd:true,init:false,coins:1000});
 let DB=[],CATS=[],S=DEF(),U=localStorage.getItem('cs2up_u'),src=null,tgt=null,busy=false,lim=60,rot=0,srcName='';
-const save=()=>{if(U){localStorage.setItem('cs2up:'+U,JSON.stringify(S));if(SES)push()}};
+let lastJ='';
+const save=k=>{if(!U)return;const j=JSON.stringify({...S,ts:0});if(k){lastJ=j;localStorage.setItem('cs2up:'+U,JSON.stringify(S));return}
+ if(j!==lastJ){lastJ=j;S.ts=Date.now();localStorage.setItem('cs2up:'+U,JSON.stringify(S));if(SES)push()}};
 const rarIdx=(n,c)=>{if(/knives|gloves/i.test(c))return 6;n=String(n||'').toLowerCase();if(n.startsWith('contra'))return 6;const i=R.findIndex(r=>n.startsWith(r.toLowerCase().slice(0,5)));return i<0?2:i};
 const wearOf=f=>{const i=WB.findIndex(b=>f<b[1]);return i<0?4:i};
 const price=(s,w)=>Math.max(.03,+(s.base*M[w]).toFixed(2));
@@ -57,9 +59,9 @@ function renderHis(){
  $('#hl').innerHTML=S.hist.map(h=>`<div class="h ${h.win?'w':h.sv?'s':'l'}"><span>${h.src} → ${h.tgt}</span><span>${h.pc.toFixed(2)}% · ${h.win?'ВЫИГРЫШ':h.sv?'СПАСЁН ДИФУЗОМ':'ПРОИГРЫШ'} · ${new Date(h.t).toLocaleTimeString()}</span></div>`).join('')||'<p class="empty">Пока пусто</p>';
  $('#feed').innerHTML=S.hist.slice(0,12).map(h=>`<span style="border-color:${h.win?'#3ddc84':h.sv?'#3b82f6':'#e0405a'}">${h.src} → ${h.tgt}</span>`).join('')||'<span>нет данных</span>';
 }
-function view(){
+function view(k){
  $('#bal').textContent=isA()?'∞':'$'+S.bal.toFixed(2);$('#tot').textContent=`Инвентарь: $${S.inv.reduce((a,i)=>a+i.price,0).toFixed(2)} · ${S.w}W/${S.l}L`;
- $('#snd').textContent=S.snd?'🔊':'🔇';renderUp();renderInv();renderCat();renderHis();renderLb();renderCases();renderPaid();renderCx();renderWin();save();
+ $('#snd').textContent=S.snd?'🔊':'🔇';renderUp();renderInv();renderCat();renderHis();renderLb();renderCases();renderPaid();renderCx();renderWin();save(k);
 }
 function go(){
  const pc=chance();if(busy||!src||!tgt||pc<=0)return;busy=true;$('#go').disabled=true;
@@ -163,16 +165,32 @@ function renderLb(){
 const SB=window.CFG||{},cloud=()=>!!(SB.url&&SB.key&&!/YOUR/.test(SB.url+SB.key));
 let SES=JSON.parse(localStorage.getItem('cs2up_ses')||'null'),LB=null,pt;
 async function api(path,o={}){
- if(SES&&path.startsWith('/rest')&&SES.expires_at-30<Date.now()/1000)await refresh();
- const tok=path.startsWith('/auth')?SB.key:(SES?.access_token||SB.key);
- const r=await fetch(SB.url+path,{...o,headers:{apikey:SB.key,Authorization:'Bearer '+tok,'Content-Type':'application/json',...o.headers}});
+ if(SES&&(path.startsWith('/rest')||path.startsWith('/auth/v1/user'))&&SES.expires_at-30<Date.now()/1000)await refresh();
+ const tok=path.startsWith('/auth')&&!path.startsWith('/auth/v1/user')?null:SES?.access_token;
+ const r=await fetch(SB.url+path,{...o,headers:{apikey:SB.key,...(tok?{Authorization:'Bearer '+tok}:{}),'Content-Type':'application/json',...o.headers}});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||j.error||'Ошибка сети');return j}
 const store=r=>{r.expires_at=r.expires_at||Math.floor(Date.now()/1000)+(r.expires_in||3600);SES=r;localStorage.setItem('cs2up_ses',JSON.stringify(r))};
 async function refresh(){store(await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:SES.refresh_token})}))}
-const push=()=>{clearTimeout(pt);pt=setTimeout(async()=>{try{await api('/rest/v1/profiles?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:SES.user.id,username:U,state:S,nw:S.bal+S.inv.reduce((a,i)=>a+i.price,0),w:S.w,l:S.l})})}catch(e){console.warn('sync',e.message)}},1200)};
+let dirty=0;
+const slim=()=>({...S,inv:S.inv.map(o=>o.so?{...o,img:''}:o)}),
+fixInv=()=>S.inv.forEach(o=>{if(o.so&&!o.img){const[w,k]=o.name.split(' | ');o.img=soArt({name:o.name,w,k,r:o.rar})}}),
+pushBody=()=>JSON.stringify({id:SES.user.id,username:U,state:slim(),nw:S.bal+S.inv.reduce((a,i)=>a+i.price,0),w:S.w,l:S.l});
+const push=()=>{dirty=1;clearTimeout(pt);pt=setTimeout(async()=>{try{await api('/rest/v1/profiles?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:pushBody()});dirty=0}catch(e){console.warn('sync',e.message)}},1200)};
+function cache(id,name,st){const loc=JSON.parse(localStorage.getItem('cs2up:'+name)||'null');const u=(loc&&loc.uid==id&&(loc.ts||0)>((st&&st.ts)||0))?loc:(st||DEF());u.uid=id;localStorage.setItem('cs2up:'+name,JSON.stringify(u))}
 async function cloudEnter(r,name){store(r);let p=await api(`/rest/v1/profiles?id=eq.${r.user.id}&select=username,state`);
  if(!p.length){await api('/rest/v1/profiles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({id:r.user.id,username:name,state:DEF(),nw:500,w:0,l:0})});p=[{username:name,state:null}]}
- localStorage.setItem('cs2up:'+p[0].username,JSON.stringify(p[0].state||DEF()));enter(p[0].username)}
+ cache(r.user.id,p[0].username,p[0].state);enter(p[0].username)}
+async function pull(){if(!SES||!U||busy||dirty)return;try{const p=await api(`/rest/v1/profiles?id=eq.${SES.user.id}&select=state`);const st=p[0]?.state;if(st&&(st.ts||0)>(S.ts||0)){S=st;fixInv();src=tgt=null;view(true)}}catch{}}
+setInterval(pull,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+addEventListener('pagehide',()=>{if(SES&&dirty&&U)try{fetch(SB.url+'/rest/v1/profiles?on_conflict=id',{method:'POST',keepalive:true,headers:{apikey:SB.key,Authorization:'Bearer '+SES.access_token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:pushBody()})}catch{}});
+$('#lkb').onclick=async()=>{const em=$('#lk1').value.trim(),nk=$('#lk2').value.trim(),pw=$('#lk3').value,er=$('#lke');er.textContent='';
+ try{if(!/^\S+@\S+\.\S+$/.test(em))throw Error('Введите корректный email');if(!/^[\w\u0400-\u04FF-]{3,20}$/.test(nk)||/admin/i.test(nk))throw Error('Ник: 3–20 символов, без «admin»');if(pw.length<6)throw Error('Пароль минимум 6 символов');
+  if((await api(`/rest/v1/profiles?username=eq.${encodeURIComponent(nk)}&select=id`)).length)throw Error('Ник уже занят');
+  const u=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({email:em,password:pw,data:{username:nk}})});
+  await api('/rest/v1/profiles?id=eq.'+SES.user.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({username:nk})});
+  SES.user=u;store(SES);const old=U;U=nk;localStorage.setItem('cs2up_u',nk);localStorage.removeItem('cs2up:'+old);$('#un').textContent=nk;lastJ='';view();$('#lk').style.display='none';
+  toast2('Готово! Теперь входите с любого устройства по email и паролю. Если пришло письмо — подтвердите email.')}catch(x){er.textContent=x.message}};
+const toast2=t=>gift('☁️ АККАУНТ ПРИВЯЗАН',t);
 async function loadLb(){try{LB=(await api('/rest/v1/profiles?select=username,nw,w,l&order=nw.desc&limit=100')).map(r=>({n:r.username,nw:+r.nw,w:r.w,l:r.l,wr:r.w+r.l?r.w/(r.w+r.l)*100:0}));renderLb()}catch{}}
 function authUi(){const c=cloud(),reg=amode=='reg';$('#au0').style.display=c?'':'none';$('#au1').style.display=(!c||reg)?'':'none';$('#au1').placeholder=c?'Ник':'Логин'}
 // зима: подарки, батлпасс, тема
@@ -196,7 +214,7 @@ $('#cfgw').onchange=e=>{localStorage.setItem('cs2up_th',e.target.checked?'winter
 $('#pre').onclick=e=>{const b=e.target.closest('[data-x]');if(!b||busy)return;if(!src)return toast('Сначала выберите свой предмет');
  const T=src.price*+b.dataset.x,l=[];DB.forEach(s=>{for(let w=0;w<5;w++){const p=price(s,w);if(p>src.price)l.push([Math.abs(p/T-1),s,w])}});
  if(!l.length)return toast('Нет подходящей цели');l.sort((a,b)=>a[0]-b[0]);const[,s,w]=l[Math.random()*Math.min(8,l.length)|0];tgt=cOf(s,w);view()};
-$('#gear').onclick=()=>{$('#cfgv').value=(S.vol??.5)*100;$('#cfgs').checked=S.snd;$('#cfgf').checked=!!S.fast;$('#cfgw').checked=TH()=='winter';$('#cfg').classList.add('on')};
+$('#gear').onclick=()=>{$('#cfgv').value=(S.vol??.5)*100;$('#cfgs').checked=S.snd;$('#cfgf').checked=!!S.fast;$('#cfgw').checked=TH()=='winter';$('#lk').style.display=SES?.user?.is_anonymous?'flex':'none';$('#syn').textContent=SES?'☁️ Прогресс синхронизируется с облаком'+(SES.user?.is_anonymous?' (вы гость: привяжите email, чтобы войти с другого устройства)':''):'💾 Локальный режим: прогресс только в этом браузере';$('#cfg').classList.add('on')};
 $('#cfgv').oninput=e=>{S.vol=e.target.value/100;save()};$('#cfgv').onchange=()=>tone(660,.15);
 $('#cfgs').onchange=e=>{S.snd=e.target.checked;view()};$('#cfgf').onchange=e=>{S.fast=e.target.checked;save()};
 $('#cfgr').onclick=()=>{if(confirm('Сбросить весь прогресс этого аккаунта?')){S=DEF();save();enter(U);$('#cfg').classList.remove('on')}};
@@ -206,7 +224,7 @@ const ACC=()=>JSON.parse(localStorage.getItem('cs2up_acc')||'{}');let amode='in'
 const hash=async x=>{try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cs2up'+x)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return btoa(unescape(encodeURIComponent('cs2up'+x)))}};
 function enter(u){U=u;localStorage.setItem('cs2up_u',u);S=JSON.parse(localStorage.getItem('cs2up:'+u)||'null')||DEF();
  if(!S.init){const l=DB.filter(s=>s.rar<=3);for(let k=0;k<3&&l.length;k++)S.inv.push(mk(l[Math.floor(Math.random()*l.length)],Math.floor(Math.random()*5)));S.init=true}
- S.inv=S.inv.filter(o=>o.name);if(S.coins==null)S.coins=1000;src=tgt=null;if(SES)loadLb();$('#un').textContent=u;$('#au').classList.remove('on');view()}
+ S.inv=S.inv.filter(o=>o.name);fixInv();if(S.coins==null)S.coins=1000;src=tgt=null;if(SES)loadLb();$('#un').textContent=u;$('#au').classList.remove('on');view()}
 document.querySelectorAll('#au [data-m]').forEach(b=>b.onclick=()=>{amode=b.dataset.m;document.querySelectorAll('#au [data-m]').forEach(x=>x.classList.toggle('on',x==b));$('#ab').textContent=amode=='in'?'Войти':'Создать аккаунт';$('#ae').textContent='';authUi()});
 $('#af').onsubmit=async e=>{e.preventDefault();await ready;const er=$('#ae'),em=$('#au0').value.trim(),u=$('#au1').value.trim(),p=$('#au2').value;er.textContent='';
  const nameOk=/^[\w\u0400-\u04FF-]{3,20}$/.test(u);
@@ -235,13 +253,13 @@ $('#ag').onclick=async()=>{await ready;const er=$('#ae');er.textContent='';
  try{const nm='Гость-'+Math.random().toString(36).slice(2,6);
   if(cloud())await cloudEnter(await api('/auth/v1/signup',{method:'POST',body:'{}'}),nm);else enter(nm)}
  catch(x){er.textContent=x.message+' (в Supabase включите Anonymous sign-ins)'}};
-$('#out').onclick=()=>{if(busy)return;if(/^Гость-/.test(U)&&!confirm('Гостевой аккаунт будет потерян после выхода. Выйти?'))return;SES=null;localStorage.removeItem('cs2up_ses');localStorage.removeItem('cs2up_u');U=null;S=DEF();src=tgt=null;$('#un').textContent='Гость';$('#au').classList.add('on')};
+$('#out').onclick=()=>{if(busy)return;if((SES?SES.user?.is_anonymous:/^Гость-/.test(U))&&!confirm('Гостевой аккаунт будет потерян после выхода (сначала привяжите email в настройках). Выйти?'))return;if(SES&&dirty)api('/rest/v1/profiles?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:pushBody()}).catch(()=>{});SES=null;localStorage.removeItem('cs2up_ses');localStorage.removeItem('cs2up_u');U=null;S=DEF();src=tgt=null;$('#un').textContent='Гость';$('#au').classList.add('on')};
 const ready=load().then(async()=>{
  $('#ic').innerHTML=opt(CATS,'Все типы');$('#cc').innerHTML=opt(CATS,'Все типы');$('#iw').innerHTML=opt(W,'Любой износ');
  $('#cr').innerHTML=opt(R,'Любая редкость');$('#cw').innerHTML=opt(W);$('#cw').value=2;
  $('#ab').disabled=false;$('#ab').textContent=amode=='in'?'Войти':'Создать аккаунт';
  {const A=ACC();A.admin={n:'admin',h:await hash('admin:67678142')};localStorage.setItem('cs2up_acc',JSON.stringify(A))}
- if(cloud()&&SES){try{await refresh();const r=await api(`/rest/v1/profiles?id=eq.${SES.user.id}&select=username,state`);if(r[0]){localStorage.setItem('cs2up:'+r[0].username,JSON.stringify(r[0].state||DEF()));enter(r[0].username)}}catch{if(U&&localStorage.getItem('cs2up:'+U))enter(U)}}
+ if(cloud()&&SES){try{await refresh();const r=await api(`/rest/v1/profiles?id=eq.${SES.user.id}&select=username,state`);if(r[0]){cache(SES.user.id,r[0].username,r[0].state);enter(r[0].username)}}catch{if(U&&localStorage.getItem('cs2up:'+U))enter(U)}}
  else if(!cloud()&&U&&(ACC()[U.toLowerCase()]||/^Гость-/.test(U)))enter(U);
  fetchCs();
 });

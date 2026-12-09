@@ -89,3 +89,4 @@ body>*{transition:opacity .5s}body.op>*:not(#cx){opacity:.08!important}
 body.winter{--bg:#07121f;--p:#0e1b2c;--p2:#15283d;--g:#bdeeff;--o:#4db8ff;--b:#7aa7ff;--m:#8fb0c8;background:radial-gradient(circle at 50% -10%,#1d4a6e,#07121f 65%)}
 .winter header{background:#0a1626e6;border-color:#1d3a57}.winter #go{color:#06223a;box-shadow:0 0 24px #4db8ff99;animation:pulseW 1.8s infinite}@keyframes pulseW{50%{box-shadow:0 0 40px #4db8ff}}
 .winter .dock button.on{box-shadow:inset 0 1px 1px #fffc,inset 0 -1px 4px #ffffff30,0 0 18px #4db8ff88,0 4px 14px #0006}
+#lk{display:none;flex-direction:column;gap:8px;border-top:1px solid #2b3550;padding-top:12px}#lk small,#syn{color:var(--m)}#lke{color:#e0405a}
