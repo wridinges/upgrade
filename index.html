@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS2 UPGRADER</title><link rel="stylesheet" href="style.css"></head><body>
+<header>
+ <div class="logo">CS2 <b>UPGRADER</b></div>
+  <div class="me"><button id="snd" title="Звук">🔊</button><div class="prof"><span class="av">👤</span><div><small id="un">Гость</small><div id="tot"></div></div></div><div class="bal"><span id="bal"></span><button id="top" title="Пополнить +$1000 (демо)">+</button></div><button id="out" title="Выйти">⎋</button></div>
+</header>
+<main>
+<section id="up" class="pg on">
+ <div class="stage">
+  <div class="slot" id="sl"></div>
+  <div class="mid">
+   <div class="wheel"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/></svg><div id="needle"><i></i></div><div class="pc"><b id="pct">0%</b><small>шанс</small></div></div>
+   <button id="go">UPGRADE</button>
+  </div>
+  <div class="slot" id="sr"></div>
+ </div>
+ <div class="two">
+  <div><h3>Ваш инвентарь — выберите предмет</h3><div class="grid mini" id="ug1"></div></div>
+  <div><h3>Цель (Field-Tested)</h3><input id="us" placeholder="Поиск цели…"><div class="grid mini" id="ug2"></div></div>
+ </div>
+</section>
+<section id="cases" class="pg"><div class="two">
+<div class="cbox"><h3>🎁 Ежедневный дроп</h3><p class="note">Бесплатный случайный скин раз в 24 часа (до Mil-Spec) + $2 на баланс.</p><button class="big" id="dd"></button></div>
+<div class="cbox"><h3>📦 Ежедневный кейс</h3><p class="note">Бесплатное открытие раз в 24 часа. Шансы по редкости: 40 / 28 / 17 / 9 / 4 / 1.6 / 0.4 % (от Consumer до ножей и перчаток).</p><button class="big" id="dc"></button></div></div>
+<div class="reel" id="reel"><div id="trk"></div><i></i></div>
+<h3 style="margin:22px 0 8px">Кейсы за баланс</h3><p class="note">Кейсы открываются за деньги с баланса (демо). Пополнить — кнопка «+» вверху.</p><div class="grid" id="pcs"></div>
+<h3 style="margin:22px 0 8px">📦 Кейсы CS2</h3><div class="bar"><input id="kq" placeholder="Поиск кейса CS2"></div><p class="note" id="kn">Загрузка кейсов CS2…</p><div class="grid" id="kg"></div><button id="kmore" class="big">Показать ещё</button>
+<h3 style="margin:22px 0 8px">🔶 Кейсы Standoff 2</h3><p class="note">Демо-набор: названия скинов и картинки нарисованы сайтом, это не официальный список Standoff 2.</p><div class="grid" id="sg"></div></section>
+<section id="inv" class="pg">
+ <div class="bar"><input id="iq" placeholder="Поиск по названию"><select id="ic"></select><select id="iw"></select><select id="is"><option value="pd">Цена ↓</option><option value="pa">Цена ↑</option><option value="r">Редкость</option></select></div>
+ <div class="grid" id="ig"></div>
+</section>
+<section id="cat" class="pg">
+ <div class="bar"><input id="cq" placeholder="Поиск по каталогу"><select id="cc"></select><select id="cr"></select><select id="cw"></select><select id="cs"><option value="pd">Цена ↓</option><option value="pa">Цена ↑</option><option value="r">Редкость</option></select></div>
+ <p class="note" id="cn"></p><div class="grid" id="cg"></div><button id="more" class="big">Показать ещё</button>
+</section>
+<section id="his" class="pg"><div class="stats" id="st"></div><div id="hl"></div></section>
+<section id="lb" class="pg"><div class="bar"><select id="ls"><option value="nw">По состоянию (баланс + инвентарь)</option><option value="w">По победам</option><option value="wr">По винрейту</option></select></div><p class="note">Таблица локальная: учитываются аккаунты, созданные в этом браузере. Аккаунт admin в рейтинге не участвует.</p><div id="lt"></div></section>
+</main>
+<footer><b>Последние апгрейды:</b><div id="feed"></div><small>Демо-режим: цены демонстрационные, реальных платежей и торговли нет.</small></footer>
+<nav id="nav" class="dock"><button data-p="up" class="on"><span>⚡</span><small>Апгрейд</small></button><button data-p="cases"><span>🎁</span><small>Кейсы</small></button><button data-p="inv"><span>🎒</span><small>Инвентарь</small></button><button data-p="cat"><span>🔫</span><small>Каталог</small></button><button data-p="his"><span>📜</span><small>История</small></button><button data-p="lb"><span>🏆</span><small>Лидеры</small></button></nav>
+<div id="au" class="on"><form id="af"><h2>CS2 <b>UPGRADER</b></h2><div class="tabs"><button type="button" data-m="in" class="on">Вход</button><button type="button" data-m="reg">Регистрация</button></div><input id="au1" placeholder="Логин" autocomplete="username" maxlength="20"><input id="au2" type="password" placeholder="Пароль" autocomplete="current-password"><p id="ae"></p><button class="big" id="ab" disabled>Загрузка базы…</button><small>Демо-аккаунты хранятся только в вашем браузере. Не используйте реальные пароли.</small></form></div><div id="ov"></div><div id="toast"></div>
+<script src="script.js"></script></body></html>
